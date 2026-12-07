@@ -1,1 +1,23 @@
+const SUPABASE_URL = "https://flvgwfndygzorfqtjmgt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_zI61B_d0Pj2oM0UnqRr1ZA_7Vi3e7Sy";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+async function signInWithEmployeeNo(employeeNo, password) {
+  const cleanNo = employeeNo.trim().toUpperCase();
+  const loginEmail = `${cleanNo.toLowerCase()}@portal.mtssgroup.co.za`;
+
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: loginEmail,
+    password
+  });
+  if (error) throw error;
+
+  const { data: profile, error: profileError } = await sb
+    .from("profiles")
+    .select("*")
+    .eq("id", data.user.id)
+    .single();
+
+  if (profileError) throw profileError;
+  return { session: data.session, profile };
+}
