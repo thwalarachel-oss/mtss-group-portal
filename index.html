@@ -797,16 +797,17 @@ const sb =
 
       if (profileError) throw profileError;
       return { session: data.session, profile };
-    }
+    
 
-    const LOGO_STORAGE_KEY = "mtss_group_custom_logo";
-    const DEFAULT_LOGO_SVG = `
+    const LOGO STORAGE_KEY = "mtss_group_custom_logo";
+   const DEFAULT_LOGO_SVG = `
+
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="54" height="54" aria-label="MTSS Services Logo">
         <rect x="4" y="4" width="112" height="112" rx="16" fill="#0f3d5e"/>
         <circle cx="60" cy="48" r="24" fill="none" stroke="#f59e0b" stroke-width="4"/>
         <text x="60" y="54" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="800">MTSS</text>
         <text x="60" y="90" text-anchor="middle" fill="#fde68a" font-family="Arial, sans-serif" font-size="10" font-weight="700">TRAINING &amp; SECURITY</text>
-      </svg>
+      </svg>`;
     `.trim();
 
     function renderBrandLogos() {
