@@ -1,23 +1,1083 @@
-const SUPABASE_URL = "https://flvgwfndygzorfqtjmgt.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_zI61B_d0Pj2oM0UnqRr1ZA_7Vi3e7Sy";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTSS Group | Unified Employee &amp; Compliance Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f3d5e;
+      --primary-ink: #ffffff;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
 
-async function signInWithEmployeeNo(employeeNo, password) {
-  const cleanNo = employeeNo.trim().toUpperCase();
-  const loginEmail = `${cleanNo.toLowerCase()}@portal.mtssgroup.co.za`;
+    * { box-sizing: border-box; }
 
-  const { data, error } = await sb.auth.signInWithPassword({
-    email: loginEmail,
-    password
-  });
-  if (error) throw error;
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
 
-  const { data: profile, error: profileError } = await sb
-    .from("profiles")
-    .select("*")
-    .eq("id", data.user.id)
-    .single();
+    .hidden { display: none !important; }
 
-  if (profileError) throw profileError;
-  return { session: data.session, profile };
-}
+    /* Login Screen */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f3d5e 0%, #1e293b 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-logo-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .status-banner {
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      background: var(--accent-soft);
+      color: #78350f;
+      border: 1px solid #fde68a;
+    }
+
+    .status-banner.live {
+      background: var(--ok-bg);
+      color: #14532d;
+      border-color: #86efac;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover { opacity: 0.93; }
+    button:active { transform: scale(0.99); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .demo-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .error-text {
+      color: var(--bad);
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* Top Header */
+    header.topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    /* Navigation Tabs */
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+      padding: 12px 14px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Main Content */
+    main.container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 { margin: 0; }
+
+    .payslip-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--surface-alt);
+    }
+
+    .payslip-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .payslip-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    @media print {
+      header.topbar, nav.tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card, .modal { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden Logo File Input -->
+  <input type="file" id="logoFileInput" accept="image/*" class="hidden" />
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="brand-logo-box" id="loginLogoBox"></div>
+        <div>
+          <h1 class="brand-title">MTSS Group Portal</h1>
+          <p class="brand-sub">MTSS SERVICES (Pty) Ltd TRAINING &amp; SECURITY</p>
+        </div>
+      </div>
+
+      <div id="authModeBanner" class="status-banner">
+        <strong>Demo / Fallback Mode:</strong> Paste your Supabase Project URL and Publishable Key in <code>index.html</code> to connect live data. Demo accounts below work immediately.
+      </div>
+
+      <form id="loginForm">
+        <label for="empNoInput">Employee Number</label>
+        <input id="empNoInput" type="text" placeholder="e.g. MTSS-HR-001" required autocomplete="username" />
+
+        <label for="passwordInput">Password</label>
+        <input id="passwordInput" type="password" placeholder="Enter password" required autocomplete="current-password" />
+
+        <button type="submit" class="btn-primary">Sign In to Portal</button>
+        <div id="loginError" class="error-text"></div>
+      </form>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" id="uploadLogoBtnLogin" class="btn-outline btn-sm" style="flex:1;">Upload Logo</button>
+        <button type="button" id="resetLogoBtnLogin" class="btn-outline btn-sm" style="flex:1;">Reset Logo</button>
+      </div>
+
+      <div class="demo-box">
+        <div class="demo-title">Quick Demo Sign-In (Fallback / Testing)</div>
+        <div class="demo-grid">
+          <button type="button" class="btn-secondary btn-sm" data-demo="MTSS-HR-001|Admin@2026">Group Admin (HR)</button>
+          <button type="button" class="btn-secondary btn-sm" data-demo="MTSS-AMB-001|Med@2026">Ambulances Lead</button>
+          <button type="button" class="btn-secondary btn-sm" data-demo="MTSS-GUN-001|Sec@2026">Gunshop Lead</button>
+          <button type="button" class="btn-secondary btn-sm" data-demo="MTSS-ACD-001|Edu@2026">Academy Staff</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN PORTAL VIEW -->
+  <section id="portalView" class="hidden">
+    <header class="topbar">
+      <div class="header-left">
+        <div class="brand-logo-box" id="headerLogoBox"></div>
+        <div>
+          <div style="font-weight:800; color:var(--primary); font-size:1rem;">MTSS Group Unified Portal</div>
+          <div style="font-size:0.76rem; color:var(--muted);">MTSS Academy · MTSS Gunshop · MTSS Ambulances</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span id="sessionBadge" class="pill"></span>
+        <span id="dataSourceBadge" class="badge badge-warn">Demo Mode</span>
+        <button type="button" id="uploadLogoBtnHeader" class="btn-outline btn-sm">Upload Logo</button>
+        <button type="button" id="resetLogoBtnHeader" class="btn-outline btn-sm">Reset Logo</button>
+        <button type="button" id="logoutBtn" class="btn-secondary btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="overview">Overview &amp; Compliance</button>
+      <button type="button" class="tab-btn" data-tab="employees">Employees</button>
+      <button type="button" class="tab-btn" data-tab="payroll">ZAR Payroll &amp; Payslips</button>
+      <button type="button" class="tab-btn" data-tab="operations">Leave, Shifts &amp; Classes</button>
+      <button type="button" class="tab-btn" data-tab="meetings">Meetings &amp; Notices</button>
+    </nav>
+
+    <main class="container">
+      <div class="toolbar">
+        <div>
+          <h2 id="tabHeading" style="margin:0; font-size:1.25rem;">Overview &amp; Compliance</h2>
+          <p id="tabSubheading" style="margin:2px 0 0; font-size:0.85rem; color:var(--muted);">
+            Cross-entity compliance tracking for HPCSA, PrDP, SAPS Competency, and SETA/QCTO.
+          </p>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <select id="companyFilter" style="width:auto; min-width:190px;">
+            <option value="ALL">All Companies (MTSS Group)</option>
+            <option value="MTSS Academy">MTSS Academy</option>
+            <option value="MTSS Gunshop">MTSS Gunshop</option>
+            <option value="MTSS Ambulances">MTSS Ambulances</option>
+          </select>
+          <button type="button" id="addEmployeeBtn" class="btn-primary btn-sm" style="margin-top:0; width:auto;">+ Add Employee</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW & COMPLIANCE -->
+      <div id="tab-overview" class="tab-panel">
+        <div class="kpis">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Staff</div>
+            <div class="kpi-val" id="kpiEmployees">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Compliance Items</div>
+            <div class="kpi-val" id="kpiCompliance">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pending Leave Requests</div>
+            <div class="kpi-val" id="kpiLeave">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Monthly Gross Payroll (ZAR)</div>
+            <div class="kpi-val" id="kpiPayroll">R 0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Statutory &amp; Division Compliance Tracker (HPCSA, PrDP, SAPS Competency, SETA/QCTO)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Entity</th>
+                  <th>Employee</th>
+                  <th>Requirement</th>
+                  <th>Reference</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="complianceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: EMPLOYEES -->
+      <div id="tab-employees" class="tab-panel hidden">
+        <div class="card">
+          <h3>Employee Directory &amp; Credentials</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Emp #</th>
+                  <th>Name</th>
+                  <th>Entity</th>
+                  <th>Role / Title</th>
+                  <th>Gross Salary (ZAR)</th>
+                  <th>Allowance (ZAR)</th>
+                  <th>Leave Left</th>
+                </tr>
+              </thead>
+              <tbody id="employeesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PAYROLL & PAYSLIPS -->
+      <div id="tab-payroll" class="tab-panel hidden">
+        <div class="card">
+          <h3>ZAR Payslip Calculator &amp; Runs (PAYE, UIF, SDL &amp; Entity Allowances)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Employee</th>
+                  <th>Entity</th>
+                  <th>Basic (ZAR)</th>
+                  <th>Allowance (ZAR)</th>
+                  <th>PAYE</th>
+                  <th>UIF</th>
+                  <th>SDL (Employer)</th>
+                  <th>Net Pay (ZAR)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="payrollTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: LEAVE, SHIFTS & CLASSES -->
+      <div id="tab-operations" class="tab-panel hidden">
+        <div class="card">
+          <h3>Submit Leave Request (BCEA)</h3>
+          <form id="leaveForm" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; align-items:end;">
+            <div>
+              <label for="leaveEmployeeSelect" style="margin-top:0;">Employee</label>
+              <select id="leaveEmployeeSelect"></select>
+            </div>
+            <div>
+              <label for="leaveTypeSelect" style="margin-top:0;">Leave Type</label>
+              <select id="leaveTypeSelect">
+                <option value="Annual Leave">Annual Leave</option>
+                <option value="Sick Leave">Sick Leave</option>
+                <option value="Family Responsibility">Family Responsibility</option>
+              </select>
+            </div>
+            <div>
+              <label for="leaveDaysInput" style="margin-top:0;">Days</label>
+              <input id="leaveDaysInput" type="number" min="1" max="30" value="2" required />
+            </div>
+            <div>
+              <label for="leaveReasonInput" style="margin-top:0;">Reason</label>
+              <input id="leaveReasonInput" type="text" placeholder="e.g. Medical / Personal" required />
+            </div>
+            <div>
+              <button type="submit" class="btn-primary" style="margin-top:0;">Request Leave</button>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Entity</th>
+                  <th>Type</th>
+                  <th>Days</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="leaveTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>MTSS Ambulances — Weekly Shift Roster</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Shift</th>
+                    <th>Unit</th>
+                    <th>Crew</th>
+                    <th>Allowance</th>
+                  </tr>
+                </thead>
+                <tbody id="shiftsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>MTSS Academy — Class Timetable</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Course</th>
+                    <th>Facilitator</th>
+                    <th>Venue</th>
+                  </tr>
+                </thead>
+                <tbody id="classesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+            </div>
+    </main>
+  </section>
+
+  <!-- ADD EMPLOYEE MODAL -->
+  <div id="employeeModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add New Employee</h3>
+        <button type="button" id="closeEmployeeModal" class="btn-secondary btn-sm">Close</button>
+      </div>
+      <form id="addEmployeeForm">
+        <label for="newEmpNo">Employee Number</label>
+        <input id="newEmpNo" type="text" placeholder="e.g. MTSS-AMB-002" required />
+
+        <label for="newEmpName">Full Name</label>
+        <input id="newEmpName" type="text" placeholder="e.g. Thabo Nkosi" required />
+
+        <label for="newEmpCompany">Company / Division</label>
+        <select id="newEmpCompany" required>
+          <option value="MTSS Academy">MTSS Academy</option>
+          <option value="MTSS Gunshop">MTSS Gunshop</option>
+          <option value="MTSS Ambulances">MTSS Ambulances</option>
+        </select>
+
+        <label for="newEmpTitle">Job Title</label>
+        <input id="newEmpTitle" type="text" placeholder="e.g. Intermediate Life Support Paramedic" required />
+
+        <label for="newEmpSalary">Monthly Basic Salary (ZAR)</label>
+        <input id="newEmpSalary" type="number" min="0" step="100" value="18500" required />
+
+        <label for="newEmpAllowance">Monthly Entity Allowance (ZAR)</label>
+        <input id="newEmpAllowance" type="number" min="0" step="100" value="2500" required />
+
+        <label for="newEmpLicense">Primary Compliance / Permit Ref (HPCSA / PrDP / SAPS / SETA)</label>
+        <input id="newEmpLicense" type="text" placeholder="e.g. HPCSA-EMT-88412" />
+
+        <button type="submit" class="btn-primary">Save Employee</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAYSLIP MODAL -->
+  <div id="payslipModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Official Payslip Preview (ZAR)</h3>
+        <button type="button" id="closePayslipModal" class="btn-secondary btn-sm">Close</button>
+      </div>
+      <div id="payslipContent" class="payslip-box"></div>
+      <div style="display:flex; gap:10px; margin-top:14px;" class="no-print">
+        <button type="button" onclick="window.print()" class="btn-primary" style="margin-top:0;">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION (Replace both values below with your project info)
+    // =========================================================================
+    const SUPABASE_URL = "https://flvgwfndygzorfqtjmgt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_zI61B_d0Pj2oM0UnqRr1ZA_7Vi3e7Sy"; // e.g. sb_publishable_...
+
+    const hasRealSupabaseConfig =
+      SUPABASE_URL &&
+      !SUPABASE_URL.includes("YOUR-PROJECT-ID") &&
+      SUPABASE_ANON_KEY &&
+      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_PUBLISHABLE_KEY");
+
+    const sb =
+      hasRealSupabaseConfig && window.supabase && typeof window.supabase.createClient === "function"
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    let liveDatabaseActive = false;
+
+    async function signInWithEmployeeNo(employeeNo, password) {
+      if (!sb) {
+        throw new Error("Supabase client is not configured yet.");
+      }
+      const cleanNo = employeeNo.trim().toUpperCase();
+      const loginEmail = `${cleanNo.toLowerCase()}@portal.mtssgroup.co.za`;
+
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: loginEmail,
+        password
+      });
+      if (error) throw error;
+
+      const { data: profile, error: profileError } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profileError) throw profileError;
+      return { session: data.session, profile };
+    }
+
+    const LOGO_STORAGE_KEY = "mtss_group_custom_logo";
+    const DEFAULT_LOGO_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="54" height="54" aria-label="MTSS Services Logo">
+        <rect x="4" y="4" width="112" height="112" rx="16" fill="#0f3d5e"/>
+        <circle cx="60" cy="48" r="24" fill="none" stroke="#f59e0b" stroke-width="4"/>
+        <text x="60" y="54" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="800">MTSS</text>
+        <text x="60" y="90" text-anchor="middle" fill="#fde68a" font-family="Arial, sans-serif" font-size="10" font-weight="700">TRAINING &amp; SECURITY</text>
+      </svg>
+    `.trim();
+
+    function renderBrandLogos() {
+      const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+      const markup = savedLogo
+        ? `<img src="${savedLogo}" alt="MTSS Group Logo" />`
+        : DEFAULT_LOGO_SVG;
+      document.getElementById("loginLogoBox").innerHTML = markup;
+      document.getElementById("headerLogoBox").innerHTML = markup;
+    }
+
+    const DEMO_ACCOUNTS = [
+      { employee_no: "MTSS-HR-001", password: "Admin@2026", full_name: "Khensane Mokoena", role: "group_admin", company: "MTSS Group" },
+      { employee_no: "MTSS-AMB-001", password: "Med@2026", full_name: "Sipho Dlamini", role: "division_manager", company: "MTSS Ambulances" },
+      { employee_no: "MTSS-GUN-001", password: "Sec@2026", full_name: "Pieter van der Merwe", role: "division_manager", company: "MTSS Gunshop" },
+      { employee_no: "MTSS-ACD-001", password: "Edu@2026", full_name: "Naledi Sithole", role: "employee", company: "MTSS Academy" }
+    ];
+
+    const state = {
+      user: null,
+      companyFilter: "ALL",
+      activeTab: "overview",
+      employees: [
+        { id: "emp-1", employee_no: "MTSS-HR-001", full_name: "Khensane Mokoena", company: "MTSS Academy", job_title: "Group HR & Compliance Lead", gross_salary: 34000, allowance: 3500, leave_balance: 21 },
+        { id: "emp-2", employee_no: "MTSS-AMB-001", full_name: "Sipho Dlamini", company: "MTSS Ambulances", job_title: "Advanced Life Support Lead", gross_salary: 28500, allowance: 4800, leave_balance: 18 },
+        { id: "emp-3", employee_no: "MTSS-GUN-001", full_name: "Pieter van der Merwe", company: "MTSS Gunshop", job_title: "Firearms & Compliance Manager", gross_salary: 26000, allowance: 3000, leave_balance: 19 },
+        { id: "emp-4", employee_no: "MTSS-ACD-001", full_name: "Naledi Sithole", company: "MTSS Academy", job_title: "Senior Training Facilitator", gross_salary: 22500, allowance: 2000, leave_balance: 20 }
+      ],
+      compliance: [
+        { id: "c-1", company: "MTSS Ambulances", employee_name: "Sipho Dlamini", document_type: "HPCSA Registration", reference_no: "HPCSA-ANT-09412", expiry_date: "2027-03-31", status: "Valid" },
+        { id: "c-2", company: "MTSS Ambulances", employee_name: "Sipho Dlamini", document_type: "PrDP (Dangerous / Patient)", reference_no: "PRDP-LP-44129", expiry_date: "2027-01-18", status: "Valid" },
+        { id: "c-3", company: "MTSS Gunshop", employee_name: "Pieter van der Merwe", document_type: "SAPS Competency Certificate", reference_no: "SAPS-COMP-77210", expiry_date: "2027-02-10", status: "Renewal Soon" },
+        { id: "c-4", company: "MTSS Academy", employee_name: "Naledi Sithole", document_type: "SETA / QCTO Assessor Accreditation", reference_no: "QCTO-ACC-30918", expiry_date: "2027-06-30", status: "Valid" }
+      ],
+      leaveRequests: [
+        { id: "l-1", employee_name: "Naledi Sithole", company: "MTSS Academy", leave_type: "Annual Leave", days: 3, reason: "Family event", status: "Pending" },
+        { id: "l-2", employee_name: "Sipho Dlamini", company: "MTSS Ambulances", leave_type: "Sick Leave", days: 1, reason: "Dental check-up", status: "Approved" }
+      ],
+      shifts: [
+        { day_of_week: "Monday", shift_window: "06:00 – 18:00", unit_callsign: "AMS-01", staff_name: "Sipho Dlamini", allowance_zar: 650 },
+        { day_of_week: "Tuesday", shift_window: "18:00 – 06:00", unit_callsign: "AMS-02", staff_name: "Sipho Dlamini", allowance_zar: 850 },
+        { day_of_week: "Wednesday", shift_window: "06:00 – 18:00", unit_callsign: "AMS-01", staff_name: "Sipho Dlamini", allowance_zar: 650 }
+      ],
+      classes: [
+        { day_of_week: "Monday", time_slot: "08:30 – 12:30", course_name: "Firearm Competency & Safe Handling", instructor_name: "Pieter van der Merwe", venue: "Range & Class A" },
+        { day_of_week: "Tuesday", time_slot: "09:00 – 14:00", course_name: "First Aid & Trauma Response", instructor_name: "Naledi Sithole", venue: "Academy Hall 1" },
+        { day_of_week: "Thursday", time_slot: "10:00 – 15:00", course_name: "SETA / QCTO Unit Standard Prep", instructor_name: "Naledi Sithole", venue: "Academy Hall 2" }
+      ],
+      meetings: [
+        { id: "m-1", company: "MTSS Group", title: "Monthly Group Compliance & Payroll Sync", meeting_date: "2026-12-10", location: "Head Office / Teams", agenda_or_minutes: "Review HPCSA, PrDP, SAPS competency, SETA files, and December ZAR payroll run." },
+        { id: "m-2", company: "MTSS Ambulances", title: "Holiday Shift Readiness Briefing", meeting_date: "2026-12-12", location: "Ambulance Base", agenda_or_minutes: "Confirm unit readiness, vehicle checklists, and night-shift allowances." }
+      ]
+    };
+
+    function formatZAR(amount) {
+      return "R " + Number(amount || 0).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculatePayslip(emp) {
+      const basic = Number(emp.gross_salary || 0);
+      const allowance = Number(emp.allowance || 0);
+      const taxableIncome = basic + allowance;
+      const paye = taxableIncome > 19750 ? (taxableIncome - 19750) * 0.18 : 0;
+      const uif = Math.min(taxableIncome, 17712) * 0.01;
+      const sdl = taxableIncome * 0.01;
+      const netPay = Math.max(0, taxableIncome - paye - uif);
+      return { period: "December 2026", emp, basic, allowance, paye, uif, sdl, netPay };
+    }
+
+    async function syncFromSupabase() {
+      if (!sb) {
+        liveDatabaseActive = false;
+        updateConnectionBadges();
+        return;
+      }
+      try {
+        const [empRes, compRes, leaveRes, shiftRes, classRes, meetRes] = await Promise.all([
+          sb.from("employees").select("*").order("employee_no", { ascending: true }),
+          sb.from("compliance_records").select("*").order("expiry_date", { ascending: true }),
+          sb.from("leave_requests").select("*").order("created_at", { ascending: false }),
+          sb.from("ambulance_shifts").select("*"),
+          sb.from("academy_classes").select("*"),
+          sb.from("meetings").select("*").order("meeting_date", { ascending: false })
+        ]);
+        const anyError = empRes.error || compRes.error || leaveRes.error || shiftRes.error || classRes.error || meetRes.error;
+        if (anyError) {
+          liveDatabaseActive = false;
+          updateConnectionBadges();
+          return;
+        }
+        if (empRes.data && empRes.data.length > 0) state.employees = empRes.data;
+        if (compRes.data && compRes.data.length > 0) {
+          state.compliance = compRes.data.map(row => {
+            const matchedEmp = state.employees.find(e => e.id === row.employee_id);
+            return { ...row, employee_name: row.employee_name || (matchedEmp ? matchedEmp.full_name : "Assigned Staff") };
+          });
+        }
+        if (leaveRes.data && leaveRes.data.length > 0) {
+          state.leaveRequests = leaveRes.data.map(row => {
+            const matchedEmp = state.employees.find(e => e.id === row.employee_id);
+            return { ...row, employee_name: row.employee_name || (matchedEmp ? matchedEmp.full_name : "Staff Member") };
+          });
+        }
+        if (shiftRes.data && shiftRes.data.length > 0) state.shifts = shiftRes.data;
+        if (classRes.data && classRes.data.length > 0) state.classes = classRes.data;
+        if (meetRes.data && meetRes.data.length > 0) {
+          state.meetings = meetRes.data.map(m => ({ ...m, meeting_date: m.meeting_date ? String(m.meeting_date).slice(0, 10) : "2026-12-07" }));
+        }
+        liveDatabaseActive = true;
+      } catch (_) {
+        liveDatabaseActive = false;
+      }
+      updateConnectionBadges();
+    }
+
+    function updateConnectionBadges() {
+      const banner = document.getElementById("authModeBanner");
+      const badge = document.getElementById("dataSourceBadge");
+      if (liveDatabaseActive) {
+        banner.className = "status-banner live";
+        banner.innerHTML = "<strong>Live Supabase Connected:</strong> Authenticating and syncing records with your MTSS Group database.";
+        badge.className = "badge badge-ok";
+        badge.textContent = "Supabase Live";
+      } else if (hasRealSupabaseConfig) {
+        banner.className = "status-banner";
+        banner.innerHTML = "<strong>Supabase Key Detected:</strong> Ready to sign in with your Supabase account (fallback sample data shown until tables are populated).";
+        badge.className = "badge badge-warn";
+        badge.textContent = "Supabase + Demo Data";
+      } else {
+        banner.className = "status-banner";
+        banner.innerHTML = "<strong>Demo / Fallback Mode:</strong> Paste your Supabase Project URL and Publishable Key in <code>index.html</code> to connect live data. Demo accounts below work immediately.";
+        badge.className = "badge badge-warn";
+        badge.textContent = "Demo Mode";
+      }
+    }
+
+    function matchesCompany(itemCompany) {
+      if (state.companyFilter === "ALL") return true;
+      return itemCompany === state.companyFilter || itemCompany === "MTSS Group";
+    }
+
+    function statusBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s.includes("valid") || s.includes("approved")) return "badge badge-ok";
+      if (s.includes("declin") || s.includes("expired") || s.includes("overdue")) return "badge badge-bad";
+      return "badge badge-warn";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      const filteredEmployees = state.employees.filter(e => matchesCompany(e.company));
+      const filteredCompliance = state.compliance.filter(c => matchesCompany(c.company));
+      const filteredLeave = state.leaveRequests.filter(l => matchesCompany(l.company));
+      const filteredMeetings = state.meetings.filter(m => matchesCompany(m.company));
+
+      document.getElementById("kpiEmployees").textContent = filteredEmployees.length;
+      document.getElementById("kpiCompliance").textContent = filteredCompliance.length;
+      document.getElementById("kpiLeave").textContent = filteredLeave.filter(l => l.status === "Pending").length;
+      const totalPayroll = filteredEmployees.reduce((sum, e) => sum + Number(e.gross_salary || 0) + Number(e.allowance || 0), 0);
+      document.getElementById("kpiPayroll").textContent = formatZAR(totalPayroll);
+
+      document.getElementById("complianceTableBody").innerHTML = filteredCompliance.length
+        ? filteredCompliance.map(c => `
+            <tr>
+              <td><strong>${escapeHtml(c.company)}</strong></td>
+              <td>${escapeHtml(c.employee_name || "—")}</td>
+              <td>${escapeHtml(c.document_type)}</td>
+              <td><code>${escapeHtml(c.reference_no)}</code></td>
+              <td>${escapeHtml(c.expiry_date)}</td>
+              <td><span class="${statusBadgeClass(c.status)}">${escapeHtml(c.status)}</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">No compliance records for this filter.</td></tr>`;
+
+      document.getElementById("employeesTableBody").innerHTML = filteredEmployees.length
+        ? filteredEmployees.map(e => `
+            <tr>
+              <td><code>${escapeHtml(e.employee_no)}</code></td>
+              <td><strong>${escapeHtml(e.full_name)}</strong></td>
+              <td>${escapeHtml(e.company)}</td>
+              <td>${escapeHtml(e.job_title)}</td>
+              <td>${formatZAR(e.gross_salary)}</td>
+              <td>${formatZAR(e.allowance)}</td>
+              <td>${Number(e.leave_balance ?? 21)} days</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="color:var(--muted);">No employees match this filter.</td></tr>`;
+
+      document.getElementById("payrollTableBody").innerHTML = filteredEmployees.length
+        ? filteredEmployees.map((e, idx) => {
+            const p = calculatePayslip(e);
+            return `
+              <tr>
+                <td>${escapeHtml(p.period)}</td>
+                <td><strong>${escapeHtml(e.full_name)}</strong></td>
+                <td>${escapeHtml(e.company)}</td>
+                <td>${formatZAR(p.basic)}</td>
+                <td>${formatZAR(p.allowance)}</td>
+                <td>${formatZAR(p.paye)}</td>
+                <td>${formatZAR(p.uif)}</td>
+                <td>${formatZAR(p.sdl)}</td>
+                <td><strong>${formatZAR(p.netPay)}</strong></td>
+                <td><button type="button" class="btn-outline btn-sm" onclick="openPayslipByEmpId('${e.id || idx}')">Payslip</button></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="10" style="color:var(--muted);">No payroll rows for this filter.</td></tr>`;
+
+      document.getElementById("leaveEmployeeSelect").innerHTML = state.employees
+        .map(e => `<option value="${escapeHtml(e.full_name)}|${escapeHtml(e.company)}">${escapeHtml(e.full_name)} (${escapeHtml(e.company)})</option>`)
+        .join("");
+
+      document.getElementById("leaveTableBody").innerHTML = filteredLeave.length
+        ? filteredLeave.map(l => `
+            <tr>
+              <td><strong>${escapeHtml(l.employee_name)}</strong></td>
+              <td>${escapeHtml(l.company)}</td>
+              <td>${escapeHtml(l.leave_type)}</td>
+              <td>${Number(l.days)}</td>
+              <td>${escapeHtml(l.reason)}</td>
+              <td><span class="${statusBadgeClass(l.status)}">${escapeHtml(l.status)}</span></td>
+              <td>
+                ${l.status === "Pending"
+                  ? `<button type="button" class="btn-secondary btn-sm" onclick="updateLeaveStatus('${l.id}', 'Approved')">Approve</button>
+                     <button type="button" class="btn-outline btn-sm" onclick="updateLeaveStatus('${l.id}', 'Declined')">Decline</button>`
+                  : `<span style="color:var(--muted); font-size:0.8rem;">Completed</span>`
+                }
+              </td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="color:var(--muted);">No leave requests for this filter.</td></tr>`;
+
+      document.getElementById("shiftsTableBody").innerHTML = state.shifts.map(s => `
+        <tr>
+          <td>${escapeHtml(s.day_of_week)}</td>
+          <td>${escapeHtml(s.shift_window)}</td>
+          <td><code>${escapeHtml(s.unit_callsign)}</code></td>
+          <td>${escapeHtml(s.staff_name)}</td>
+          <td>${formatZAR(s.allowance_zar)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("classesTableBody").innerHTML = state.classes.map(c => `
+        <tr>
+          <td>${escapeHtml(c.day_of_week)}</td>
+          <td>${escapeHtml(c.time_slot)}</td>
+          <td><strong>${escapeHtml(c.course_name)}</strong></td>
+          <td>${escapeHtml(c.instructor_name)}</td>
+          <td>${escapeHtml(c.venue)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("meetingsTableBody").innerHTML = filteredMeetings.length
+        ? filteredMeetings.map(m => `
+            <tr>
+              <td><strong>${escapeHtml(m.company)}</strong></td>
+              <td><strong>${escapeHtml(m.title)}</strong></td>
+              <td>${escapeHtml(m.meeting_date)}</td>
+              <td>${escapeHtml(m.location)}</td>
+              <td>${escapeHtml(m.agenda_or_minutes)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">
+
+      <!-- TAB 5: MEETINGS & NOTICES -->
+      <div id="tab-meetings" class="tab-panel hidden">
+     
