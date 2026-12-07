@@ -761,18 +761,18 @@
     // 1. SUPABASE CONFIGURATION (Replace both values below with your project info)
     // =========================================================================
     const SUPABASE_URL = "https://flvgwfndygzorfqtjmgt.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_zI61B_d0Pj2oM0UnqRr1ZA_7Vi3e7Sy"; // e.g. sb_publishable_...
+const SUPABASE_ANON_KEY = "sb_publishable_zI61B_d0Pj2oM0UnqRr1ZA_7Vi3e7Sy";
 
-    const hasRealSupabaseConfig =
-      SUPABASE_URL &&
-      !SUPABASE_URL.includes(" https://flvgwfndygzorfqtjmgt.supabase.co") && 
-      SUPABASE_ANON_KEY &&
-      !SUPABASE_ANON_KEY.includes("sb_publishable_zI61B_d0Pj2oM0UnqRr1ZA_7Vi3e7Sy");
+const hasRealSupabaseConfig =
+  SUPABASE_URL &&
+  !SUPABASE_URL.includes("YOUR-PROJECT-ID") &&
+  SUPABASE_ANON_KEY &&
+  !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_PUBLISHABLE_KEY");
 
-    const sb =
-      hasRealSupabaseConfig && window.supabase && typeof window.supabase.createClient === "function"
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
+const sb =
+  hasRealSupabaseConfig && window.supabase && typeof window.supabase.createClient === "function"
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
     let liveDatabaseActive = false;
 
